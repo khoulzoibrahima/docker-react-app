@@ -1,0 +1,66 @@
+# Node modules (réinstallés au build)
+node_modules
+npm-debug.log
+yarn-error.log
+.pnp
+.pnp.js
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Secrets et config
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+.Thumbs.db
+Desktop.ini
+
+# Build outputs (recréés)
+dist
+build
+.next
+.nuxt
+out
+
+# Dev/Test
+coverage
+.nyc_output
+.cache
+.eslintcache
+.pytest_cache
+
+# Éditeurs
+.vscode
+.idea
+.sublime-*
+*.swp
+*.swo
+*~
+.vim
+
+# IDE
+*.iml
+*.code-workspace
+
+# Logs
+logs
+*.log
+lerna-debug.log
+
+# Mac
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Tmp
+tmp
+temp
+*.tmp

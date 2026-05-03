@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  # ============ FRONTEND (Vite Dev Server) ============
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: docker-react-app-frontend
+    ports:
+      - "5173:5173" # Port Vite (accédez à http://localhost:5173)
+    volumes:
+      - ./frontend/src:/app/src # Hot reload: src/ changes
+      - ./frontend/public:/app/public # Hot reload: assets
+      - ./frontend/index.html:/app/index.html # Hot reload: index.html
+      - ./frontend/vite.config.js:/app/vite.config.js # Vite config
+      - /app/node_modules # Exclure node_modules (utiliser celui du conteneur)
+    environment:
+      - VITE_API_URL=http://localhost:3000/api # URL API du backend
+    command: npm run dev # Démarre Vite en mode dev
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  # ============ BACKEND (Express + Hot Reload) ============
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: docker-react-app-backend
+    ports:
+      - "3000:3000" # API Port
+    volumes:
+      - ./backend:/app # Hot reload: backend changes
+      - /app/node_modules # Exclure node_modules
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATABASE_URL=postgresql://postgres:dev_password@db:5432/myapp_dev
+    command: npm run dev # Utilise nodemon pour hot reload
+    restart: unless-stopped
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:3000/api/message" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ============ DATABASE (PostgreSQL) ============
+  db:
+    image: postgres:15-alpine
+    container_name: docker-react-app-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev_password
+      POSTGRES_DB: myapp_dev
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./backend/sql:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    networks:
+      - app-network
+    depends_on:
+      - db
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data_dev:
