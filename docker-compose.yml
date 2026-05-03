@@ -5,21 +5,12 @@ services:
       dockerfile: Dockerfile
     container_name: docker-react-app
     ports:
-      - "${PORT:-3000}:3000" # Peut être overridé par .env
+      - "3000:3000"
     environment:
-      - NODE_ENV=${NODE_ENV:-production}
+      - NODE_ENV=${NODE_ENV}
       - PORT=${PORT}
-    volumes:
-      # Développement seulement (commentez en prod)
-      - ./frontend/src:/app/frontend/src
-      - ./backend:/app/backend
+      - DATABASE_URL=${DATABASE_URL} # ← De .env
     restart: unless-stopped
-    healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:${PORT:-3000}" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s # ← Attendre 10s avant de tester
     networks:
       - app-network
 
